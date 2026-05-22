@@ -41,12 +41,12 @@ graph TD
     L --> M[BigQuery Export - Optional]
 
     subgraph FastAPI Application
-        N[POST /incidents]
-        O[POST /{id}/logs]
-        P[POST /{id}/messages]
-        Q[POST /{id}/maintenance-notes]
-        R[POST /{id}/generate-report]
-        S[GET /reports/{id}]
+        N["POST /incidents"]
+        O["POST /{id}/logs"]
+        P["POST /{id}/messages"]
+        Q["POST /{id}/maintenance-notes"]
+        R["POST /{id}/generate-report"]
+        S["GET /reports/{id}"]
     end
 ```
 
