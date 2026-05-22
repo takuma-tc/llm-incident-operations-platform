@@ -1,0 +1,154 @@
+[
+  {
+    "incident_id": "INC-2024-001",
+    "timestamp": "2024-11-15T02:14:32Z",
+    "sender": "alertmanager-bot",
+    "channel": "incidents-critical",
+    "message": "ALERT FIRING: GridCommsFailure — SCADA heartbeat lost on substation-07-north-sea. Last heartbeat 47s ago (threshold: 30s). Runbook: https://wiki.internal/runbooks/scada-heartbeat-loss",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-001",
+    "timestamp": "2024-11-15T02:17:10Z",
+    "sender": "lars.petersen",
+    "channel": "incidents-critical",
+    "message": "On-call here. Confirmed - substation 7 SCADA host (scada-sub07.grid.internal) is not responding to ping or HTTPS health check. Escalating to grid ops.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-001",
+    "timestamp": "2024-11-15T02:20:00Z",
+    "sender": "incident-commander-bot",
+    "channel": "incidents-critical",
+    "message": "INC-2024-001 declared SEV1. Incident commander: @maren.haugen. Bridge: /zoom/incident-bridge-001. Grid ops team paged.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-001",
+    "timestamp": "2024-11-15T02:24:15Z",
+    "sender": "maren.haugen",
+    "channel": "incidents-critical",
+    "message": "IC online. Grid ops confirms protection relays on sub-07 are operating autonomously — no safety risk. Issue is telemetry and remote control loss only. Investigating network path.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-001",
+    "timestamp": "2024-11-15T02:31:00Z",
+    "sender": "tobias.lindqvist",
+    "channel": "incidents-critical",
+    "message": "Checked network switch sw-north-07. Spanning tree reconvergence triggered at 02:13:45 UTC on port-channel 4 (uplink to core). Logs show a brief loop that caused STP topology change. Investigating whether this is related to the port-channel failure on sw-north-06 last week.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-001",
+    "timestamp": "2024-11-15T03:05:22Z",
+    "sender": "lars.petersen",
+    "channel": "incidents-critical",
+    "message": "Also found: Siemens RTU firmware 4.2.1 has a known bug where TCP keep-alive fails after 90+ minute idle. SCADA was idle from 00:41 to 02:13. Raising this as likely root cause candidate.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-001",
+    "timestamp": "2024-11-15T03:45:00Z",
+    "sender": "maren.haugen",
+    "channel": "incidents-critical",
+    "message": "Mitigation applied: manually reset TCP sessions on RTU and restarted SCADA polling service. Telemetry restored for sub-07. Monitoring for 30 min before declaring resolved.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-001",
+    "timestamp": "2024-11-15T04:47:00Z",
+    "sender": "maren.haugen",
+    "channel": "incidents-critical",
+    "message": "RESOLVED. Sub-07 SCADA telemetry stable for 60 minutes. Duration: 153 min. Moving to postmortem. Action items: RTU firmware upgrade, network STP tuning. @lars.petersen please draft the timeline.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-002",
+    "timestamp": "2024-11-18T09:32:05Z",
+    "sender": "prometheus-alertmanager",
+    "channel": "incidents-sev2",
+    "message": "ALERT: FleetAPIHighErrorRate — fleet-management-api error rate 42% (threshold: 5%) for 5 minutes. HTTP 503 responses from fleet-api-worker pods.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-002",
+    "timestamp": "2024-11-18T09:36:00Z",
+    "sender": "anna.kowalski",
+    "channel": "incidents-sev2",
+    "message": "On-call. Checking fleet-api pods. kubectl get pods shows 3/6 fleet-api-worker pods in CrashLoopBackOff. OOM kills in the last 10 min.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-002",
+    "timestamp": "2024-11-18T09:52:00Z",
+    "sender": "anna.kowalski",
+    "channel": "incidents-sev2",
+    "message": "Found it: fleet-api-worker memory limit is 512MB. Batch position sync job kicked off at 09:31 and is pulling 280 vehicle positions (fleet expanded from 200 last week). Each position record is loading full route history. Memory spike to 890MB triggers OOM. Workaround: temporarily scale to 8 pods.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-002",
+    "timestamp": "2024-11-18T10:15:00Z",
+    "sender": "anna.kowalski",
+    "channel": "incidents-sev2",
+    "message": "Scaled fleet-api-worker to 8 pods. Error rate back to 0.1%. Live tracking restored for all 250 vehicles. Monitoring.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-002",
+    "timestamp": "2024-11-18T11:15:00Z",
+    "sender": "anna.kowalski",
+    "channel": "incidents-sev2",
+    "message": "RESOLVED. Stable for 1 hour. Root cause: memory limit not adjusted after fleet expansion. Permanent fix: increase limit to 1.5GB and lazy-load route history. Ticket: ENG-4821.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-006",
+    "timestamp": "2024-11-28T07:15:00Z",
+    "sender": "pagerduty-bot",
+    "channel": "incidents-critical",
+    "message": "CRITICAL: FreightDispatchAPIDown — all health checks failing on freight-dispatch-api (eu-central). 0/3 instances responding. Automated failover to DR region failed.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-006",
+    "timestamp": "2024-11-28T07:18:30Z",
+    "sender": "dimitri.voss",
+    "channel": "incidents-critical",
+    "message": "Paged. This is a complete outage. freight-dispatch-prod-01,02,03 all down. Checking logs now. We have 32 HGVs scheduled for 07:30 departure — this blocks tachograph sign-off.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-006",
+    "timestamp": "2024-11-28T07:22:00Z",
+    "sender": "ops-lead-bot",
+    "channel": "incidents-critical",
+    "message": "Incident commander assigned: @sara.bergmann. Regulatory note: freight dispatch outage >30min triggers mandatory incident report to transport authority (§47 StVG). Timer started.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-006",
+    "timestamp": "2024-11-28T07:35:00Z",
+    "sender": "dimitri.voss",
+    "channel": "incidents-critical",
+    "message": "Root cause found: deploy at 07:00 UTC included a database migration that added NOT NULL column without default to dispatch_jobs table. Migration failed on prod but deploy continued. All INSERT operations now fail with OperationalError. Rolling back to v2.11.4.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-006",
+    "timestamp": "2024-11-28T08:00:00Z",
+    "sender": "sara.bergmann",
+    "channel": "incidents-critical",
+    "message": "Rollback complete. Services recovering. Checking dispatch queue for delayed jobs. Manual tachograph sign-off underway for the 32 blocked vehicles — operations team confirmed.",
+    "platform": "slack"
+  },
+  {
+    "incident_id": "INC-2024-006",
+    "timestamp": "2024-11-28T09:40:00Z",
+    "sender": "sara.bergmann",
+    "channel": "incidents-critical",
+    "message": "RESOLVED. All 32 delayed vehicles have departed. Regulatory notification filed. Duration: 145 min. MTTR: 105 min. Postmortem scheduled for Monday. Action items: migration CI gate, rollback runbook update, DR failover investigation.",
+    "platform": "slack"
+  }
+]
